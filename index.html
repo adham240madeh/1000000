@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مليونير الصغار</title>
+<style>
+:root{
+  color-scheme:dark;
+  --gold:#f5c542;--gold-2:#ffdf7a;--bg-1:#27389c;--bg-2:#0b1033;--card:#141d5c;
+  --ok:#1ea95c;--bad:#df4646;--line:rgba(245,197,66,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:radial-gradient(circle at 50% 0%,var(--bg-1),var(--bg-2) 72%);
+  color:#fff;font-family:"Cairo",Tahoma,Arial,sans-serif;
+  padding:env(safe-area-inset-top,12px) 14px calc(env(safe-area-inset-bottom,12px) + 12px);
+  display:flex;justify-content:center;align-items:flex-start;
+}
+.shell{width:100%;max-width:980px;display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:860px){.shell.has-ladder{grid-template-columns:1fr 250px}}
+#app{min-width:0}
+.card{
+  background:linear-gradient(180deg,rgba(26,37,112,.92),rgba(14,20,66,.95));
+  border:1.5px solid var(--line);border-radius:20px;padding:18px;
+  box-shadow:0 16px 40px rgba(0,0,0,.35);backdrop-filter:blur(6px);
+}
+h1{color:var(--gold);font-size:clamp(1.7rem,4vw,2.4rem);margin:.2em 0;text-shadow:0 2px 18px rgba(245,197,66,.25)}
+.sub{color:#cfd8ff;margin:0 0 12px;font-size:1rem}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;text-align:right}
+label{display:block;font-size:.9rem;color:var(--gold-2);margin-bottom:4px}
+input,select,button{
+  font:inherit;color:#fff;border-radius:14px;border:1.5px solid var(--line);
+  background:#0f1649;padding:11px 14px;transition:.18s ease;
+}
+input,select{width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button{cursor:pointer;border-radius:999px;font-weight:700}
+button:hover:not(:disabled){background:#23328f;border-color:var(--gold);transform:translateY(-1px)}
+button:disabled{opacity:.38;cursor:default;transform:none}
+.go{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#0b1033;border-color:var(--gold);padding:13px 34px;font-size:1.15rem}
+.go:hover:not(:disabled){background:linear-gradient(180deg,#fff0b3,var(--gold-2))}
+.top-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pill{background:rgba(11,16,51,.75);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.9rem;color:var(--gold-2)}
+.timer-wrap{height:8px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;margin:10px 0 14px}
+.timer-bar{height:100%;width:100%;background:linear-gradient(90deg,var(--ok),var(--gold));transition:width .25s linear,background .3s}
+.timer-bar.danger{background:var(--bad)}
+.q{font-size:clamp(1.2rem,2.6vw,1.55rem);line-height:1.65;min-height:76px;display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:14px}
+.opts{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:560px){.opts{grid-template-columns:1fr 1fr}}
+.opts button{border-radius:14px;text-align:right;padding:14px 16px;font-size:1.05rem;min-height:60px;background:#121b5c}
+.ok{background:var(--ok)!important;border-color:#7ef0b1!important;color:#fff!important}
+.bad{background:var(--bad)!important;border-color:#ff9e9e!important;color:#fff!important}
+.hide{visibility:hidden}
+.ll{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
+.ll button{padding:9px 14px;font-size:.9rem}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.poll{display:flex;gap:12px;justify-content:center;align-items:flex-end;height:110px;margin-top:12px}
+.poll div{width:58px;background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#0b1033;font-size:.82rem;font-weight:800;border-radius:10px 10px 0 0;display:flex;justify-content:center;align-items:flex-start;padding-top:4px}
+.msg{background:rgba(11,16,51,.85);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-top:12px;text-align:right;line-height:1.6}
+.fact{background:rgba(30,169,92,.14);border:1px solid rgba(126,240,177,.45);color:#d7ffea}
+.prize{font-size:clamp(1.8rem,5vw,2.6rem);color:var(--gold);font-weight:800;margin:8px 0}
+.ladder{background:rgba(11,16,51,.82);border:1.5px solid var(--line);border-radius:20px;padding:12px;max-height:78vh;overflow:auto}
+.ladder h3{margin:0 0 8px;color:var(--gold);font-size:1rem;text-align:center}
+.step{display:flex;justify-content:space-between;padding:5px 10px;border-radius:8px;font-size:.84rem;color:#b8c5ff}
+.step.safe{color:var(--gold-2);font-weight:700}
+.step.cur{background:var(--gold);color:#0b1033;font-weight:800}
+.step.done{opacity:.55}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:rgba(11,16,51,.65);border:1px solid var(--line);border-radius:14px;padding:10px}
+.stat b{display:block;font-size:1.25rem;color:var(--gold)}
+.foot{text-align:center;color:#9fb0f5;font-size:.82rem;margin-top:6px}
+.drawer-btn{display:none}
+@media(max-width:859px){
+  .drawer-btn{display:inline-flex}
+  .ladder{display:none}
+  .ladder.open{display:block;max-height:260px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+  <main id="app"></main>
+  <aside class="ladder" id="ladder" aria-label="سلم الجوائز"></aside>
+</div>
+<div class="foot" style="position:fixed;bottom:6px;left:0;right:0;pointer-events:none">من صنع Adham mohamed madeh</div>
+
+<script>
+const BAND = {
+  A: [
+    ["كم عدد أصابع اليد الواحدة؟","5","3","10","4","يد الإنسان فيها 5 أصابع، ومجموع اليدين 10."],
+    ["ما لون الموز الناضج؟","أصفر","أزرق","أسود","أبيض","الموز غني بالبوتاسيوم ويساعد على النشاط."],
+    ["أي حيوان بيقول مواء؟","القطة","الكلب","البقرة","الأسد","القطط تتواصل بالمواء والحركات."],
+    ["أي واحد منهم بيطير؟","العصفور","السمكة","الحصان","الأرنب","العصافير تملك أجنحة وريشاً يساعدها على الطيران."],
+    ["إمتى بنشوف الشمس؟","في النهار","في الليل","دايماً بالليل","مبنشوفهاش","الشمس تمنح الأرض الضوء والدفء نهاراً."],
+    ["ما لون السماء الصافية؟","أزرق","أخضر","أحمر","بنفسجي","تشتت أشعة الشمس في الغلاف الجوي يجعل السماء زرقاء."],
+    ["كم عدد عيون الإنسان؟","2","1","3","4","العينان تساعداننا على تقدير المسافات بدقة."],
+    ["أي فاكهة لونها برتقالي؟","البرتقال","الموز","التفاح الأخضر","العنب الأسود","البرتقال مصدر معروف لفيتامين C."],
+    ["كم عدد أرجل القطة؟","4","2","6","8","القطط من الثدييات الرباعية الأرجل."],
+    ["أي حيوان بيقول هاو هاو؟","الكلب","القطة","الحصان","العصفور","الكلاب من أقدم الحيوانات الأليفة."],
+    ["ما لون الثلج؟","أبيض","أحمر","أخضر","أسود","الثلج يعكس معظم ألوان الضوء الساقط عليه."],
+    ["بنلبس الحذاء في؟","القدم","الرأس","اليد","الأذن","الحذاء يحمي القدم أثناء المشي."],
+    ["أي واحد منهم حيوان؟","الحصان","الكرسي","الطاولة","الكتاب","الحصان حيوان سريع وقوي."],
+    ["كم عدد أرجل العصفور؟","2","4","6","1","الطيور تقف وتمشي على رجلين."],
+    ["أي لون ينتج من خلط الأحمر والأصفر؟","البرتقالي","الأخضر","البنفسجي","الرمادي","الألوان الأساسية هي الأحمر والأصفر والأزرق."]
+  ],
+  B: [
+    ["كم يوم في الأسبوع؟","7","5","6","10","الأسبوع يتكون من 7 أيام."],
+    ["أكبر حيوان في العالم؟","الحوت الأزرق","الفيل","الزرافة","الأسد","الحوت الأزرق أكبر من أكبر الديناصورات المعروفة."],
+    ["كم عدد فصول السنة؟","4","2","3","6","الربيع، الصيف، الخريف، والشتاء."],
+    ["ناتج 6 × 7 ؟","42","36","48","49","6 مضروبة في 7 تساوي 42."],
+    ["على أي كوكب إحنا عايشين؟","الأرض","المريخ","القمر","الزهرة","الأرض هي الكوكب الثالث بعداً عن الشمس."],
+    ["مين ملك الغابة؟","الأسد","الفيل","القرد","الأرنب","الأسود تعيش غالباً في مجموعات تسمى الزئير/القطيع."],
+    ["بأي عضو بنسمع؟","الأذن","العين","الأنف","اليد","الأذن تحول الموجات الصوتية إلى إشارات للدماغ."],
+    ["الماء النقي بيتجمد عند كام درجة مئوية؟","صفر","50","100","20","عند 0°C يتحول الماء إلى جليد تحت الضغط العادي."],
+    ["كم دقيقة في الساعة؟","60","30","100","24","كل ساعة تساوي 60 دقيقة."],
+    ["أي حيوان بيعيش في الماء؟","الدولفين","الحصان","القط","الأسد","الدولفين من الثدييات البحرية الذكية."],
+    ["ناتج 9 + 8 ؟","17","16","18","15","9 زائد 8 يساوي 17."],
+    ["كم عدد أضلاع المثلث؟","3","4","5","6","المثلث أبسط مضلع هندسي."],
+    ["مين اللي بيعمل العسل؟","النحل","الفراشة","النمل","الذبابة","النحل يجمع الرحيق من الأزهار."],
+    ["أي شهر بييجي بعد مارس؟","أبريل","فبراير","مايو","يونيو","مارس هو الشهر الثالث وأبريل الرابع."],
+    ["أطول رقبة بين الحيوانات البرية؟","الزرافة","الفيل","النعامة","الجمل","الزرافة تصل لأوراق الأشجار العالية."]
+  ],
+  C: [
+    ["أكبر كوكب في المجموعة الشمسية؟","المشتري","الأرض","المريخ","عطارد","المشتري كوكب غازي ضخم."],
+    ["كم عدد قارات العالم؟","7","5","6","9","آسيا، أفريقيا، أوروبا، أمريكا الشمالية، أمريكا الجنوبية، أستراليا، أنتاركتيكا."],
+    ["أسرع حيوان بري؟","الفهد","الأسد","الحصان","الغزال","الفهد يصل لسرعات عالية جداً لمسافات قصيرة."],
+    ["ناتج 12 × 12 ؟","144","124","154","122","12 تربيع يساوي 144."],
+    ["أي غاز بنتنفسه عشان نعيش؟","الأكسجين","النيتروجين","الهيدروجين","الهيليوم","الخلايا تستخدم الأكسجين لإنتاج الطاقة."],
+    ["مين اشتهر بتطوير المصباح الكهربائي العملي؟","إديسون","نيوتن","أينشتاين","جراهام بل","توماس إديسون سجل براءات اختراع عديدة."],
+    ["أطول نهر في العالم (حسب المعروف)؟","النيل","الأمازون","الراين","الدانوب","نهر النيل يمتد شمال شرق أفريقيا."],
+    ["كم عدد عظام جسم الإنسان البالغ تقريباً؟","206","106","306","50","الأطفال يولدون بعدد عظام أكبر تندمج مع النمو."],
+    ["عاصمة فرنسا؟","باريس","روما","مدريد","برلين","تقع باريس على نهر السين."],
+    ["أكبر عضو في جسم الإنسان؟","الجلد","القلب","الكبد","الرئة","الجلد يحمي الجسم وينظم حرارته."],
+    ["كم عدد أضلاع الشكل السداسي؟","6","5","8","7","مثل خلية النحل الطبيعية."],
+    ["أي كوكب بيتسمى الكوكب الأحمر؟","المريخ","الزهرة","زحل","عطارد","لونه مائل للحمرة بسبب أكسيد الحديد."],
+    ["أي عملية بتصنع بيها النباتات غذاءها؟","التمثيل الضوئي","الهضم","التبخر","الإخراج","تحتاج للضوء والماء وثاني أكسيد الكربون."],
+    ["كم دقيقة في ساعتين؟","120","100","90","160","2 × 60 = 120 دقيقة."],
+    ["أصغر كوكب في المجموعة الشمسية؟","عطارد","المريخ","الزهرة","أورانوس","عطارد الأقرب إلى الشمس."]
+  ],
+  D: [
+    ["الرمز الكيميائي للذهب؟","Au","Ag","Fe","Go","مأخوذ من الاسم اللاتيني Aurum."],
+    ["مين رسم لوحة الموناليزا؟","ليوناردو دا فينشي","بيكاسو","فان جوخ","ميكيلانجلو","تُعرض اللوحة في متحف اللوفر بباريس."],
+    ["إمتى بدأت الحرب العالمية الأولى؟","1914","1939","1905","1945","بدأت عام 1914 واستمرت حتى 1918."],
+    ["أصغر عدد أولي؟","2","1","0","3","العدد 2 هو العدد الأولي الزوجي الوحيد."],
+    ["أكبر محيط في العالم؟","الهادئ","الأطلسي","الهندي","المتجمد","يغطي المحيط الهادئ ثلث سطح الأرض تقريباً."],
+    ["أقرب نجم للأرض؟","الشمس","الشعرى","القمر","بروكسيما","القمر تابع للأرض وليس نجماً."],
+    ["الجذر التربيعي للعدد 169؟","13","14","12","17","13 × 13 = 169."],
+    ["مين كتب «الأمير الصغير»؟","أنطوان دو سانت إكزوبيري","فيكتور هوجو","جول فيرن","مارك توين","من أشهر الروايات المترجمة عالمياً."],
+    ["الرمز الكيميائي للأكسجين؟","O","Au","Ag","Fe","الماء رمزه الكيميائي H2O."],
+    ["مين مؤسس علم الجبر؟","الخوارزمي","ابن سينا","ابن الهيثم","الرازي","اشتهر بكتابه المختصر في حساب الجبر والمقابلة."],
+    ["قيمة π تقريباً؟","3.14","2.71","1.62","4.13","نسبة محيط الدائرة إلى قطرها."],
+    ["البرازيل في أي قارة؟","أمريكا الجنوبية","أفريقيا","آسيا","أوروبا","البرازيل أكبر دولة في أمريكا الجنوبية."],
+    ["صاحب نظرية النسبية؟","أينشتاين","نيوتن","جاليليو","داروين","ألبرت أينشتاين نشر النسبية الخاصة عام 1905."],
+    ["أكبر عظمة في جسم الإنسان؟","عظمة الفخذ","الجمجمة","الضلع","الساعد","تتحمل أوزاناً كبيرة أثناء الحركة."],
+    ["الرمز الكيميائي للفضة؟","Ag","Au","Cu","Na","مأخوذ من الاسم اللاتيني Argentum."]
+  ]
+};
+
+const CTRY = {
+  "مصر":[
+    ["عاصمة مصر؟","القاهرة","الإسكندرية","أسوان","الأقصر","القاهرة تُلقب بقاهرة المعز."],
+    ["أي من عجائب الدنيا السبع القديمة موجود في مصر؟","الهرم الأكبر","برج بيزا","سور الصين","تاج محل","هرم خوفو هو الأقدم والأكبر."],
+    ["أين المتحف المصري الكبير؟","الجيزة","الأقصر","أسوان","طنطا","يقع قرب أهرامات الجيزة."],
+    ["مين صاحب القناع الذهبي الشهير؟","توت عنخ آمون","خوفو","رمسيس","مينا","اكتُشفت مقبرته عام 1922."]
+  ],
+  "السعودية":[
+    ["عاصمة السعودية؟","الرياض","جدة","الدمام","أبها","الرياض مركز إداري واقتصادي كبير."],
+    ["في أي مدينة الكعبة المشرفة؟","مكة المكرمة","المدينة المنورة","جدة","الطائف","قبلة المسلمين في الصلاة."],
+    ["اسم العملة السعودية؟","الريال","الدينار","الدرهم","الجنيه","ينقسم الريال إلى 100 هللة."],
+    ["أي بحر يطل عليه غرب السعودية؟","البحر الأحمر","المتوسط","قزوين","الأسود","يشتهر بشعابه المرجانية."]
+  ],
+  "الإمارات":[
+    ["عاصمة الإمارات؟","أبوظبي","دبي","الشارقة","العين","أبوظبي أكبر إمارات الدولة مساحة."],
+    ["برج خليفة أطول برج في العالم، في أي مدينة؟","دبي","أبوظبي","الشارقة","عجمان","يتجاوز ارتفاعه 820 متراً."],
+    ["كم عدد إمارات الدولة؟","7","5","6","9","تأسس الاتحاد عام 1971."],
+    ["اسم العملة الإماراتية؟","الدرهم","الريال","الدينار","الليرة","رمزه الدولي AED."]
+  ],
+  "المغرب":[
+    ["عاصمة المغرب؟","الرباط","الدار البيضاء","مراكش","فاس","تقع الرباط على المحيط الأطلسي."],
+    ["مدينة شفشاون مشهورة بأي لون؟","الأزرق","الأحمر","الأخضر","الأصفر","تُلقب بالجوهرة الزرقاء."],
+    ["اسم العملة المغربية؟","الدرهم","الدينار","الريال","الجنيه","رمزه الدولي MAD."],
+    ["أي جبال تمتد في المغرب؟","الأطلس","الألب","الهيمالايا","الأنديز","سلسلة جبال الأطلس تمتد في شمال غرب أفريقيا."]
+  ],
+  "العراق":[
+    ["عاصمة العراق؟","بغداد","البصرة","الموصل","أربيل","تأسست بغداد في العصر العباسي."],
+    ["أي نهرين بيمروا في العراق؟","دجلة والفرات","النيل والفرات","الأردن واليرموك","السين والراين","يلتقيان في شط العرب."],
+    ["اسم العملة العراقية؟","الدينار","الدرهم","الريال","الليرة","رمزه الدولي IQD."],
+    ["بابل القديمة مشهورة بأي شيء؟","الحدائق المعلقة","الأهرامات","برج إيفل","البتراء","من عجائب الدنيا القديمة المذكورة في التاريخ."]
+  ],
+  "الجزائر":[
+    ["عاصمة الجزائر؟","الجزائر العاصمة","وهران","قسنطينة","عنابة","تطل على البحر المتوسط."],
+    ["أكبر دولة في أفريقيا مساحةً؟","الجزائر","مصر","نيجيريا","السودان","تغطي مساحة واسعة جداً."],
+    ["اسم العملة الجزائرية؟","الدينار","الدرهم","الريال","الجنيه","رمزه الدولي DZD."],
+    ["أي صحراء كبيرة جنوب الجزائر؟","الصحراء الكبرى","جوبي","كلهاري","أتاكاما","أكبر صحراء حارة في العالم."]
+  ],
+  "بلد تاني":[
+    ["أي واحد منهم عاصمة؟","القاهرة","النيل","الأهرامات","الصحراء","العاصمة هي المدينة الرئيسية للحكم."],
+    ["بتبقى عيد ميلادك كل كام شهر؟","12","6","3","24","السنة الميلادية 12 شهراً."],
+    ["كم يوم في السنة العادية؟","365","300","400","360","السنة الكبيسة تكون 366 يوماً."],
+    ["مين أول إنسان مشي على القمر؟","نيل أرمسترونج","يوري جاجارين","جون جلين","إيلون ماسك","حدث ذلك عام 1969 في مهمة أبولو 11."]
+  ]
+};
+
+const PR30 = [100,200,300,500,750,1000,1500,2000,3000,5000,7500,10000,15000,20000,25000,30000,40000,50000,60000,75000,100000,125000,150000,200000,250000,300000,400000,500000,750000,1000000];
+const PR10 = [500,1000,2500,5000,15000,30000,75000,150000,500000,1000000];
+const SAFE30 = [10,20], SAFE10 = [4,7];
+const STORE_KEY = "kids_millionaire_stats_v1";
+
+const $ = s => document.querySelector(s);
+const app = $("#app"), ladder = $("#ladder"), shell = $("#shell");
+let ctx, voice = true, S, timerId;
+
+const sh = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} return a; };
+const fmt = n => Number(n).toLocaleString("en-US");
+
+function loadStats(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {plays:0,wins:0,best:0}; }
+  catch{ return {plays:0,wins:0,best:0}; }
+}
+function saveStats(prize,won){
+  const st = loadStats();
+  st.plays += 1;
+  if(won) st.wins += 1;
+  if(prize > st.best) st.best = prize;
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(st)); }catch{}
+}
+
+function tone(f,d,t="sine",at=0,v=.14){
+  try{
+    ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(), g=ctx.createGain(), s=ctx.currentTime+at;
+    o.type=t; o.frequency.value=f;
+    g.gain.setValueAtTime(v,s); g.gain.exponentialRampToValueAtTime(.001,s+d);
+    o.connect(g).connect(ctx.destination); o.start(s); o.stop(s+d);
+  }catch{}
+}
+const snd = {
+  click:()=>tone(620,.08,"square",0,.06),
+  ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,"triangle",i*.11)),
+  bad:()=>{tone(190,.45,"sawtooth",0,.18);tone(125,.65,"sawtooth",.26,.18)},
+  help:()=>[780,1020].forEach((f,i)=>tone(f,.14,"sine",i*.09)),
+  win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.28,"triangle",i*.14)),
+  ring:()=>[0,.45,.9].forEach(t=>{tone(440,.14,"sine",t);tone(490,.14,"sine",t+.14)})
+};
+
+const DL = {
+  "مصر":["ar-EG","برافو عليك! إجابة صحيحة","يا خسارة، إجابة غلط. الصح"],
+  "السعودية":["ar-SA","ممتاز! إجابتك صحيحة","للأسف إجابتك خاطئة. الصحيحة"],
+  "الإمارات":["ar-AE","حلو! إجابة صحيحة","الإجابة غلط. الصح"],
+  "المغرب":["ar-MA","مزيان! جواب صحيح","جواب غالط. الصحيح"],
+  "العراق":["ar-IQ","عاش! إجابة صحيحة","الجواب غلط. الصحيح"],
+  "الجزائر":["ar-DZ","صحيت! جواب صحيح","جواب غالط. الصحيح"]
+};
+function say(t){
+  if(!voice||!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const lang=(DL[S&&S.ct]||["ar"])[0];
+  const u=new SpeechSynthesisUtterance(t);
+  const vs=speechSynthesis.getVoices().filter(x=>x.lang.replace("_","-").toLowerCase().startsWith("ar"));
+  u.lang=lang; u.voice=vs.find(x=>x.lang.replace("_","-").toLowerCase()===lang.toLowerCase())||vs[0]||null;
+  u.rate=.92; speechSynthesis.speak(u);
+}
+function stopTimer(){ clearInterval(timerId); timerId=null; }
+
+function renderLadder(activeIdx=-1, prizes=PR30, safe=SAFE30){
+  ladder.innerHTML = `<h3>سلم الجوائز</h3>` + [...prizes].map((p,i)=>({p,i})).reverse().map(({p,i})=>{
+    const cls = ["step"];
+    if(safe.includes(i+1)) cls.push("safe");
+    if(i === activeIdx) cls.push("cur");
+    else if(i < activeIdx) cls.push("done");
+    return `<div class="${cls.join(" ")}"><span>${i+1}</span><span>${fmt(p)} ج</span></div>`;
+  }).join("");
+}
+
+function buildPool(age, ct, count){
+  const bandIdx = age<=6?0 : age<=9?1 : age<=12?2 : 3;
+  const keys = ["A","B","C","D"];
+  const used = new Set();
+  const pick = (bIdx, n) => sh(BAND[keys[bIdx]]).filter(q=>{
+    if(used.has(q[0])) return false;
+    used.add(q[0]); return true;
+  }).slice(0,n).map(q=>[bIdx,q]);
+
+  const nb = [bandIdx-1, bandIdx+1].filter(x=>x>=0&&x<4);
+  const list = [
+    ...pick(bandIdx, Math.ceil(count*0.55)),
+    ...nb.flatMap(x=>pick(x, Math.ceil(count*0.25))),
+    ...(CTRY[ct]||[]).slice(0,3).map(q=>[bandIdx,q])
+  ];
+  while(list.length < count){
+    const fallback = sh(BAND[keys[bandIdx]]).find(q=>!used.has(q[0])) || BAND.B[0];
+    used.add(fallback[0]);
+    list.push([bandIdx, fallback]);
+  }
+  return list.sort((a,b)=>a[0]-b[0]).slice(0,count).map(([,q])=>({
+    q:q[0], c:q[1], o:sh(q.slice(1,5)), fact:q[5]||""
+  }));
+}
+
+function home(){
+  stopTimer();
+  speechSynthesis && speechSynthesis.cancel();
+  shell.classList.remove("has-ladder");
+  ladder.classList.remove("open");
+  const st = loadStats();
+  app.innerHTML = `
+    <div class="card">
+      <h1>🎩 مليونير الصغار</h1>
+      <p class="sub">جاوب، اتعلم معلومة جديدة، ووصل لأعلى جائزة!</p>
+      <div class="grid-2">
+        <div><label for="name">اسمك (اختياري)</label><input id="name" maxlength="20" placeholder="مثلاً: أدهم"></div>
+        <div><label for="age">سنك كام؟</label><select id="age">${Array.from({length:11},(_,i)=>`<option value="${i+5}">${i+5} سنين</option>`).join("")}</select></div>
+        <div><label for="ct">بلدك</label><select id="ct">${Object.keys(CTRY).map(c=>`<option>${c}</option>`).join("")}</select></div>
+        <div><label for="mode">وضع اللعب</label><select id="mode"><option value="30">كامل (30 سؤال)</option><option value="10">سريع (10 أسئلة)</option></select></div>
+        <div><label for="tm">مؤقت السؤال</label><select id="tm"><option value="30">30 ثانية</option><option value="20">20 ثانية</option><option value="0">بدون مؤقت</option></select></div>
+      </div>
+      <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+        <button class="go" id="st">ابدأ اللعب ▶</button>
+        <button id="vc">🔊 الصوت: ${voice?"شغال":"مقفول"}</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>${st.plays}</b>مرات اللعب</div>
+        <div class="stat"><b>${st.wins}</b>مرات الفوز</div>
+        <div class="stat"><b>${fmt(st.best)}</b>أعلى رصيد</div>
+      </div>
+    </div>`;
+  $("#vc").onclick = e => { voice=!voice; e.target.textContent="🔊 الصوت: "+(voice?"شغال":"مقفول"); };
+  $("#st").onclick = () => {
+    snd.click();
+    const age = +$("#age").value, ct = $("#ct").value, count = +$("#mode").value, sec = +$("#tm").value;
+    const prizes = count===10 ? PR10 : PR30;
+    const safe = count===10 ? SAFE10 : SAFE30;
+    S = {
+      name: ($("#name").value.trim() || "صديقنا"),
+      ct, age, count, sec, prizes, safe,
+      i: 0, lock: false,
+      used: {h1:0,h2:0,h3:0,h4:0},
+      qs: buildPool(age, ct, count)
+    };
+    shell.classList.add("has-ladder");
+    say(`أهلاً ${S.name} في مليونير الصغار! يلا نبدأ`);
+    show();
+  };
+}
+
+function show(){
+  stopTimer();
+  const q = S.qs[S.i];
+  S.lock = false;
+  renderLadder(S.i, S.prizes, S.safe);
+  const prev = S.i ? S.prizes[S.i-1] : 0;
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="top-bar">
+        <span class="pill">👤 ${S.name}</span>
+        <span class="pill">السؤال ${S.i+1} / ${S.count}</span>
+        <span class="pill">💰 ${fmt(prev)} ج</span>
+        <span class="pill">🎯 ${fmt(S.prizes[S.i])} ج</span>
+        <button class="pill drawer-btn" id="drw">📊 السلم</button>
+      </div>
+      ${S.sec ? `<div class="timer-wrap"><div class="timer-bar" id="tbar"></div></div>` : ""}
+      <div class="q">${q.q}</div>
+      <div class="opts">${q.o.map((o,i)=>`<button data-i="${i}">${"أبجد"[i]}) ${o}</button>`).join("")}</div>
+      <div id="ex"></div>
+    </div>
+    <div class="ll">
+      <button id="h1" ${S.used.h1?"disabled":""}>✂️ 50/50</button>
+      <button id="h2" ${S.used.h2?"disabled":""}>📞 صديق</button>
+      <button id="h3" ${S.used.h3?"disabled":""}>👥 الجمهور</button>
+      <button id="h4" ${S.used.h4?"disabled":""}>🔄 تبديل</button>
+    </div>
+    <div class="actions">
+      <button id="wk">🏃 انسحب بـ ${fmt(prev)} ج</button>
+      <button id="rd">🔊 اقرأ السؤال</button>
+      <button id="hm">🏠 الرئيسية</button>
+    </div>`;
+
+  $("#drw") && ($("#drw").onclick = () => ladder.classList.toggle("open"));
+  $("#hm").onclick = home;
+  $("#rd").onclick = () => readQ(q);
+
+  const btn = i => document.querySelector(`.opts [data-i="${i}"]`);
+  const ci = q.o.indexOf(q.c);
+  document.querySelectorAll(".opts button").forEach(b=>b.onclick = () => pick(+b.dataset.i));
+
+  $("#wk").onclick = () => { if(!S.lock) end(prev, "انسحبت بذكاء!", false); };
+  $("#h1").onclick = () => {
+    if(S.lock||S.used.h1)return; S.used.h1=1; $("#h1").disabled=true; snd.help();
+    sh([0,1,2,3].filter(i=>i!==ci)).slice(0,2).forEach(i=>btn(i).classList.add("hide"));
+  };
+  $("#h2").onclick = () => {
+    if(S.lock||S.used.h2)return; S.used.h2=1; $("#h2").disabled=true; snd.ring();
+    const sure = Math.random() < (S.i<4?.9 : S.i<8?.75 : .6);
+    const vis = [0,1,2,3].filter(i=>!btn(i).classList.contains("hide"));
+    const g = sure ? ci : sh(vis.filter(i=>i!==ci))[0] ?? ci;
+    setTimeout(()=>{
+      const t = sure ? `صاحبك: أنا متأكد إن الإجابة «${q.o[g]}» 😎` : `صاحبك: مش متأكد 100%، بس أظن «${q.o[g]}» 🤔`;
+      $("#ex").innerHTML = `<div class="msg">📞 ${t}</div>`; say(t);
+    }, 1200);
+  };
+  $("#h3").onclick = () => {
+    if(S.lock||S.used.h3)return; S.used.h3=1; $("#h3").disabled=true; snd.help();
+    const vis = [0,1,2,3].filter(i=>!btn(i).classList.contains("hide"));
+    const w = S.i<4?62 : S.i<8?48 : 36;
+    let r = vis.map(i=>i===ci ? w+Math.random()*18 : Math.random()*28+3);
+    const sum = r.reduce((a,b)=>a+b,0);
+    r = r.map(x=>Math.round(x/sum*100));
+    $("#ex").innerHTML = `<div class="poll">${vis.map((i,k)=>`<div style="height:${Math.max(r[k],14)}%">${r[k]}%<br>${"أبجد"[i]}</div>`).join("")}</div>`;
+  };
+  $("#h4").onclick = () => {
+    if(S.lock||S.used.h4)return; S.used.h4=1; $("#h4").disabled=true; snd.help();
+    const replacement = buildPool(S.age, S.ct, 1)[0];
+    S.qs[S.i] = replacement;
+    show();
+  };
+
+  if(S.sec){
+    let left = S.sec;
+    const bar = $("#tbar");
+    timerId = setInterval(()=>{
+      left -= .25;
+      const pct = Math.max(0, (left/S.sec)*100);
+      if(bar){ bar.style.width = pct+"%"; bar.classList.toggle("danger", pct<28); }
+      if(left <= 0){ stopTimer(); timeOut(ci, q); }
+    }, 250);
+  }
+}
+
+function readQ(q){ say(q.q + ". " + q.o.map((o,i)=>"أبجد"[i]+"، "+o).join(". ")); }
+
+function timeOut(ci, q){
+  if(S.lock) return; S.lock = true; snd.bad();
+  document.querySelector(`.opts [data-i="${ci}"]`)?.classList.add("ok");
+  $("#ex").innerHTML = `<div class="msg">⏰ خلص الوقت! الإجابة الصحيحة: <b>${q.c}</b>${q.fact?`<div class="msg fact">💡 ${q.fact}</div>`:""}</div>`;
+  const k = [...S.safe].reverse().find(s=>s<=S.i);
+  setTimeout(()=>end(k!==undefined?S.prizes[k-1]:0,"انتهى الوقت!",false), 2600);
+}
+
+function pick(i){
+  if(S.lock) return; S.lock = true; stopTimer();
+  speechSynthesis && speechSynthesis.cancel();
+  const q = S.qs[S.i], ci = q.o.indexOf(q.c), b = document.querySelector(`.opts [data-i="${i}"]`);
+  snd.click();
+  if(b) b.style.background = "#b8860b";
+  const dl = DL[S.ct] || ["ar","إجابة صحيحة!","للأسف إجابة غلط. الصحيحة"];
+
+  setTimeout(()=>{
+    if(i === ci){
+      b && b.classList.add("ok"); snd.ok(); say(dl[1]);
+      if(q.fact) $("#ex").innerHTML = `<div class="msg fact">💡 معلومة سريعة: ${q.fact}</div>`;
+      setTimeout(()=>{
+        S.i++;
+        if(S.i >= S.count) end(S.prizes[S.count-1], "🎉 مبروك! إنت المليونير!", true);
+        else show();
+      }, 2100);
+    }else{
+      b && b.classList.add("bad");
+      document.querySelector(`.opts [data-i="${ci}"]`)?.classList.add("ok");
+      snd.bad(); say(`${dl[2]} ${q.c}`);
+      $("#ex").innerHTML = `<div class="msg">الإجابة الصحيحة: <b>${q.c}</b>${q.fact?`<div class="msg fact">💡 ${q.fact}</div>`:""}</div>`;
+      const k = [...S.safe].reverse().find(s=>s<=S.i);
+      setTimeout(()=>end(k!==undefined?S.prizes[k-1]:0,"حظ أوفر المرة الجاية!",false), 2900);
+    }
+  }, 900);
+}
+
+function end(prize, title, won){
+  stopTimer(); S.lock = true;
+  shell.classList.remove("has-ladder");
+  saveStats(prize, won);
+  if(won) snd.win();
+  app.innerHTML = `
+    <div class="card">
+      <h1>${title}</h1>
+      <p class="sub">أحسنت يا ${S.name}</p>
+      <div class="prize">${fmt(prize)} جنيه 💰</div>
+      <p class="sub">أجبت بشكل صحيح على ${won ? S.count : S.i} من ${S.count} أسئلة</p>
+      <button class="go" id="ag">العب تاني 🔁</button>
+    </div>`;
+  say(`${title} كسبت ${prize} جنيه`);
+  $("#ag").onclick = () => { snd.click(); home(); };
+}
+
+document.addEventListener("keydown", e=>{
+  if(!S || S.lock) return;
+  if(["1","2","3","4"].includes(e.key)){
+    const b = document.querySelector(`.opts [data-i="${+e.key-1}"]`);
+    if(b && !b.classList.contains("hide")) b.click();
+  }else if(e.key.toLowerCase()==="h"){
+    $("#rd")?.click();
+  }
+});
+
+home();
+</script>
+</body>
+</html>
